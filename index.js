@@ -161,8 +161,12 @@ async function gerarCSV(dados) {
     const today = new Date();
 
     const xdia = RetornaUltimoDiadoMes();
-    const mes = today.getMonth();
-    const ano = today.getFullYear();
+    var mes = today.getMonth();
+    var ano = today.getFullYear();
+    if (mes==0){
+        mes = 12;
+        ano--;
+    }
     var xmes=mes<10 ? '0'+mes : mes;
     var arquivo = "extrato_sms_01"+xmes+"_"+xdia+xmes+ano+".csv";
 
@@ -251,13 +255,19 @@ async function extratosms() {
 
     //envio email com anexo
     const xdia = RetornaUltimoDiadoMes();
-    const mes = today.getMonth();
-    const ano = today.getFullYear();
+    var mes = today.getMonth();
+    var ano = today.getFullYear();
+    if (mes==0){
+        mes = 12;
+        ano--;
+    }
     var xmes=mes<10 ? '0'+mes : mes;
     var arquivo = "extrato_sms_01"+xmes+"_"+xdia+xmes+ano+".csv";
+    console.log("Arquivo no email:"+arquivo);
 
     var corpo = "Srs.\n\nEm anexo esta o csv que contem o extrato de sms do mês " + xmes + "/" + ano;    
     var email_destino = "alvaro.lima@itscs.com.br; jean.passos@itscs.com.br";
+    //var email_destino = "alvaromlima@gmail.com";
 
     //send mail with defined transport object
     const info = await transporter.sendMail({
@@ -284,12 +294,17 @@ function isBissexto(ano) {
 
 function RetornaUltimoDiadoMes(){
     const today = new Date();
-    const mes = today.getMonth();
-    const ano = today.getFullYear();
+    var mes = today.getMonth();
+    var ano = today.getFullYear();
+    if (mes==0){
+        mes = 12;
+        ano--;
+    }
     var xmes=mes<10 ? '0'+mes : mes;
-    if (xmes == 1 || xmes == 3 || xmes == 5 || xmes == 7 || xmes == 8 || xmes == 10 || xmes == 12){
+    console.log(xmes+" "+ano);
+    if (xmes == '01' || xmes == '03' || xmes == '05' || xmes == '07' || xmes == '08' || xmes == '10' || xmes == '12'){
         return 31;
-    }else if (xmes == 4 || xmes == 6 || xmes == 9 || xmes == 11) {
+    }else if (xmes == '04' || xmes == '06' || xmes == '09' || xmes == '11') {
         return 30;
     }else{
         if (isBissexto(ano)) {
