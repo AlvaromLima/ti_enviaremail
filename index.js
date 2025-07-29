@@ -8,6 +8,7 @@ const { subDays, format } = require('date-fns');
 const fs = require('fs');
 const Papa = require('papaparse');
 const cron = require('node-cron');
+const { exec } = require('child_process');
 
 // Configurar o transporte
 let transporter = nodemailer.createTransport({
@@ -154,6 +155,66 @@ async function enviarEmailAIntervalos() {
 // Inicia o processo de envio de e-mails - CAGECE
 enviarEmailAIntervalos();
 console.log('Envio de e-mails agendado a cada 30 minutos.');
+
+// Função para executar o script.js
+function executarScript() {
+    console.log("Executando script.js...");
+    exec("node script.js", (error, stdout, stderr) => {
+        if (error) {
+            console.error(`Erro ao executar script.js: ${error.message}`);
+            return;
+        }
+        if (stderr) {
+            console.error(`Erro de execução: ${stderr}`);
+            return;
+        }
+        console.log(`Saída do script.js: ${stdout}`);
+
+        // Captura apenas o número após "Saída do comando:"
+        const match = stdout.match(/Saída do comando:\s*(\d+)/);
+        if (match) {
+            const resultado = parseInt(match[1], 10);
+            console.log(`Número extraído: ${resultado}`);
+            if (resultado>100){
+                email_dialer(`${resultado}`);
+            }
+        } else {
+            console.error("Não foi possível capturar a saída do comando.");
+        }        
+    });
+}
+
+async function email_dialer(ndialer){
+    console.log(ndialer);
+    //processarSaida(resultado);
+    var corpo = "ATENÇÃO!!!\n\nExistem " + ndialer + " DIALERS ATIVOS no ip '10.70.10.252' da cagece!!!" + 
+                "\n Para resolver deve-se:" + 
+                "\n- Acessar o sistema WEB da Cagece pelo link:" + 
+                "\n- http://its.cagece.local/index.html" + 
+                "\n- Informar Login e Senha" +
+                "\n- Em TI, Dialer, deve clicar em Stop e em seguida clicar 'Executar Kill'" +
+                "\n- e quando terminar a Barra de Progresso , clicar em Start.";    
+    var email_destino = "alvaro.lima@itscs.com.br; jean.passos@itscs.com.br";
+    //var email_destino = "alvaromlima@gmail.com"; // teste
+    //usar quando for para produção
+    var demais_email_destino = '; equipeti@itscs.com.br'; 
+
+    // envia o email se ainda não foi enviado ou passou 30 minutos do envio do email anterior
+    // send mail with defined transport object
+    const info = await transporter.sendMail({
+        from: 'alvaro.lima@itscs.com.br',
+        to: email_destino+demais_email_destino,
+        subject: 'Atenção!!! DIALERS ATIVOS da CAGECE',
+        text: corpo
+    });
+
+    console.log("Message sent: %s", info.messageId);
+}
+
+// Agendando script.js para rodar a cada 2 horas
+cron.schedule('0 */2 * * *', () => {
+    executarScript();
+});
 //CAGECE
 
 //PSP - SMS
