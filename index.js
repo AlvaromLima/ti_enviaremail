@@ -67,7 +67,7 @@ async function enviarEmail() {
             }
         }        
 
-        if (naoprocessado>5000){
+        if (naoprocessado>1000){
             var email_destino = "alvaromlima@gmail.com";
             //busca se o email ja foi enviado
             var query = "SELECT * FROM public.emails " +
